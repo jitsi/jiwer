@@ -205,10 +205,10 @@ def _construct_comparison_string(
                     hyp_str = "HYP: "
                     op_str = "     "
 
-            if rf == "*":
-                rf = "".join(["*"] * str_len)
-            elif hp == "*":
-                hp = "".join(["*"] * str_len)
+            if op.type == "insert":
+                rf = "*" * str_len
+            elif op.type == "delete":
+                hp = "*" * str_len
 
             ref_str += f"{rf:>{str_len}}"
             hyp_str += f"{hp:>{str_len}}"
