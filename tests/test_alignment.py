@@ -45,6 +45,18 @@ HYP: this was a test
         )
         self.assertEqual(alignment, correct_alignment)
 
+    def test_literal_asterisk_in_substitution(self):
+        for reference, hypothesis, prefix in [
+            ("the * answer", "the missing answer", "REF"),
+            ("the missing answer", "the * answer", "HYP"),
+        ]:
+            with self.subTest(reference=reference, hypothesis=hypothesis):
+                alignment = visualize_alignment(
+                    jiwer.process_words(reference, hypothesis), show_measures=False
+                )
+                self.assertIn(f"{prefix}: the       * answer\n", alignment)
+                self.assertNotIn("*******", alignment)
+
     def test_all_three(self):
         correct_alignment = """=== SENTENCE 1 ===
 
