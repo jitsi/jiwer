@@ -172,3 +172,21 @@ out = jiwer.process_words(
     hypothesis_transform=tr
 )
 ```
+
+### Scoring pandas DataFrame columns
+
+Call `.tolist()` on each text column to pass JiWER lists of strings.
+To standardize the sentences before scoring them, pass `wer_standardize` as the
+reference and hypothesis transforms:
+
+```python
+import jiwer
+
+result = jiwer.process_words(
+    df["reference"].tolist(),
+    df["hypothesis"].tolist(),
+    reference_transform=jiwer.wer_standardize,
+    hypothesis_transform=jiwer.wer_standardize,
+)
+print(result.wer)
+```
