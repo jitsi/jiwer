@@ -28,6 +28,18 @@ def assert_dict_almost_equal(
         test_case.assertAlmostEqual(a[k], b[k], places=places, msg=msg, delta=delta)
 
 
+def test_wer_standardize_normalizes_unicode_whitespace():
+    assert (
+        jiwer.wer(
+            "hello world again",
+            "hello\u00a0world\u202fagain",
+            reference_transform=jiwer.wer_standardize,
+            hypothesis_transform=jiwer.wer_standardize,
+        )
+        == 0
+    )
+
+
 class TestMeasuresContiguousSentencesTransform(unittest.TestCase):
     def test_input_ref_string_hyp_string(self):
         cases = [
