@@ -210,6 +210,7 @@ class TestRemoveWhiteSpace(unittest.TestCase):
         cases = [
             (["this is an example", "thisisanexample"]),
             (["hello\tworld\n\r", "helloworld"]),
+            (["hello\u00a0world\u202fagain", "helloworldagain"]),
         ]
 
         _apply_test_on(self, RemoveWhiteSpace(), cases)
@@ -218,6 +219,7 @@ class TestRemoveWhiteSpace(unittest.TestCase):
         cases = [
             (["this is an example", "this is an example"]),
             (["hello\tworld\n\r", "hello world  "]),
+            (["hello\u00a0world\u202fagain", "hello world again"]),
         ]
 
         _apply_test_on(self, RemoveWhiteSpace(replace_by_space=True), cases)
