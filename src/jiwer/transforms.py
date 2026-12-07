@@ -35,7 +35,6 @@ composition of multiple transformations must therefore also always end with
 
 import functools
 import re
-import string
 import sys
 import unicodedata
 
@@ -362,9 +361,9 @@ class RemoveSpecificWords(SubstituteWords):
         super().__init__(mapping)
 
 
-class RemoveWhiteSpace(BaseRemoveTransform):
+class RemoveWhiteSpace(AbstractTransform):
     """
-    This transform filters out white space characters.
+    This transform filters out Unicode whitespace, including non-breaking spaces.
     Note that by default space (` `) is also removed, which will make it impossible to
     split a sentence into a list of words by using `ReduceToListOfListOfWords` or
     `ReduceToSingleSentence`.
@@ -394,14 +393,10 @@ class RemoveWhiteSpace(BaseRemoveTransform):
         Args:
             replace_by_space: every white space character is replaced with a space (` `)
         """
-        characters = [c for c in string.whitespace]
+        self.replace_token = " " if replace_by_space else ""
 
-        if replace_by_space:
-            replace_token = " "
-        else:
-            replace_token = ""
-
-        super().__init__(characters, replace_token=replace_token)
+    def process_string(self, s: str):
+        return re.sub(r"\s", self.replace_token, s)
 
 
 @functools.lru_cache(1)
