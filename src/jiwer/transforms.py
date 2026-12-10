@@ -615,4 +615,4 @@ class RemoveKaldiNonWords(AbstractTransform):
     """
 
     def process_string(self, s: str):
-        return re.sub(r"[<\[][^>\]]*[>\]]", "", s)
+        return re.sub(r"<[^>]*>|\[[^\]]*\]", "", s)
