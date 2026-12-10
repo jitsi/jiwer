@@ -350,3 +350,11 @@ class TestRemoveKaldiNonWords(unittest.TestCase):
         ]
 
         _apply_test_on(self, RemoveKaldiNonWords(), cases)
+
+    def test_unpaired_delimiters_are_left_alone(self):
+        cases = [
+            (["say x < y then close ] now"], ["say x < y then close ] now"]),
+            (["a ] b < c"], ["a ] b < c"]),
+        ]
+
+        _apply_test_on(self, RemoveKaldiNonWords(), cases)
