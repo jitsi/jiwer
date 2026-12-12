@@ -414,6 +414,11 @@ def _get_punctuation_characters():
     return punctuation
 
 
+@functools.lru_cache(1)
+def _get_punctuation_table():
+    return dict.fromkeys(map(ord, _get_punctuation_characters()))
+
+
 class RemovePunctuation(BaseRemoveTransform):
     """
     This transform filters out punctuation. The punctuation characters are defined as
@@ -434,6 +439,9 @@ class RemovePunctuation(BaseRemoveTransform):
     def __init__(self):
         punctuation_characters = _get_punctuation_characters()
         super().__init__(punctuation_characters)
+
+    def process_string(self, s: str):
+        return s.translate(_get_punctuation_table())
 
 
 class RemoveMultipleSpaces(AbstractTransform):
