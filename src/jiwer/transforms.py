@@ -328,7 +328,9 @@ class SubstituteWords(AbstractTransform):
 
     def process_string(self, s: str):
         for key, value in self.substitutions.items():
-            s = re.sub(r"\b{}\b".format(re.escape(key)), value, s)
+            left = r"(?:^|(?<=\s)|\b)" if key.startswith("'") else r"(?<!\w)"
+            right = r"(?:$|(?=\s)|\b)" if key.endswith("'") else r"(?!\w)"
+            s = re.sub(left + re.escape(key) + right, value, s)
 
         return s
 
