@@ -203,15 +203,15 @@ class TestRemoveSpecificWords(unittest.TestCase):
         _apply_test_on(
             self, RemoveSpecificWords(["yhe", "yeah", "a", "he", "the"]), cases
         )
-    
+   
     def test_words_with_non_word_edges(self):
         cases = [
             (["hello <unk> world"], ["hello   world"]),
             (["a<unk>b"], ["a<unk>b"]),
         ]
 
-        _apply_test_on(self, RemoveSpecificWords(["<unk>"]), cases)
-      
+              _apply_test_on(self, RemoveSpecificWords(["<unk>"]), cases)
+     
 
 class TestRemoveWhiteSpace(unittest.TestCase):
     def test_normal(self):
