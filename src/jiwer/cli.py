@@ -79,21 +79,18 @@ def cli(
     """
     JiWER is a python tool for computing the word-error-rate of ASR systems. To use
     this CLI, store the reference and hypothesis sentences in a text file, where
-    each sentence is delimited by a new-line character.
+    each sentence is delimited by a new-line character. An empty line represents
+    a silent utterance.
     The text files are expected to have an equal number of lines, unless the `-g` flag
     is used. The `-g` flag joins computation of the WER by doing a global minimal
     alignment.
 
     """
     with reference_file.open("r") as f:
-        reference_sentences = [
-            ln.strip() for ln in f.readlines() if len(ln.strip()) > 1
-        ]
+        reference_sentences = [ln.strip() for ln in f]
 
     with hypothesis_file.open("r") as f:
-        hypothesis_sentences = [
-            ln.strip() for ln in f.readlines() if len(ln.strip()) > 1
-        ]
+        hypothesis_sentences = [ln.strip() for ln in f]
 
     if not global_alignment and len(reference_sentences) != len(hypothesis_sentences):
         raise ValueError(

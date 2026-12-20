@@ -8,9 +8,10 @@ Usage: jiwer [OPTIONS]
 
   JiWER is a python tool for computing the word-error-rate of ASR systems. To
   use this CLI, store the reference and hypothesis sentences in a text file,
-  where each sentence is delimited by a new-line character. The text files are
-  expected to have an equal number of lines, unless the `-g` flag is used. The
-  `-g` flag joins computation of the WER by doing a global minimal alignment.
+  where each sentence is delimited by a new-line character. An empty line
+  represents a silent utterance. The text files are expected to have an equal
+  number of lines, unless the `-g` flag is used. The `-g` flag joins
+  computation of the WER by doing a global minimal alignment.
 
 Options:
   -r, --reference PATH   Path to new-line delimited text file of reference
