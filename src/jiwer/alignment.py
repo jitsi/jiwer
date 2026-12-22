@@ -21,6 +21,8 @@ Utility method to visualize the alignment and errors between one or more referen
 and hypothesis pairs.
 """
 
+import unicodedata
+
 from collections import defaultdict
 from typing import List, Optional, Union
 
@@ -160,6 +162,34 @@ def visualize_alignment(
     return final_str
 
 
+def _display_width(text: str) -> int:
+    """
+    The number of columns the text takes in a terminal. For example, Chinese
+    characters take 2 columns, and non-spacing marks take none.
+    """
+    if text.isascii():
+        return len(text)
+
+    width = 0
+    for char in text:
+        if unicodedata.category(char) in ("Mn", "Me", "Cf"):
+            continue
+        width += 2 if unicodedata.east_asian_width(char) in ("W", "F") else 1
+    return width
+
+
+def _pad_left(text: str, width: int) -> str:
+    padding = " " * (width - _display_width(text))
+    if _display_width(text) == 0:
+        # a lone combining mark must stay next to the previous character
+        return text + padding
+    return padding + text
+
+
+def _pad_right(text: str, width: int) -> str:
+    return text + " " * (width - _display_width(text))
+
+
 def _construct_comparison_string(
     reference: List[str],
     hypothesis: List[str],
@@ -190,10 +220,10 @@ def _construct_comparison_string(
 
         op_chars = [op_char for _ in range(len(ref))]
         for rf, hp, c in zip(ref, hyp, op_chars):
-            str_len = max(len(rf), len(hp), len(c))
+            str_len = max(_display_width(rf), _display_width(hp), len(c))
 
             if line_width is not None:
-                if len(ref_str) + str_len > line_width:
+                if _display_width(ref_str) + str_len > line_width:
                     # aggregate the strings
                     if include_space_seperator:
                         agg_str += f"{ref_str[:-1]}\n{hyp_str[:-1]}\n{op_str[:-1]}\n\n"
@@ -210,8 +240,8 @@ def _construct_comparison_string(
             elif hp == "*":
                 hp = "".join(["*"] * str_len)
 
-            ref_str += f"{rf:>{str_len}}"
-            hyp_str += f"{hp:>{str_len}}"
+            ref_str += _pad_left(rf, str_len)
+            hyp_str += _pad_left(hp, str_len)
             op_str += f"{c.upper():>{str_len}}"
 
             if include_space_seperator:
@@ -325,7 +355,12 @@ def visualize_error_counts(
             keys = keys[:top_k]
 
         # we get the maximum length of all words to nicely pad output
-        ln = max(len(k) if isinstance(k, str) else max(len(e) for e in k) for k in keys)
+        ln = max(
+            _display_width(k)
+            if isinstance(k, str)
+            else max(_display_width(e) for e in k)
+            for k in keys
+        )
 
         # here we construct the string
         build = ""
@@ -337,9 +372,9 @@ def visualize_error_counts(
                 break
 
             if isinstance(k, tuple):
-                build += f"{k[0]: <{ln}} --> {k[1]:<{ln}} = {v}x\n"
+                build += f"{_pad_right(k[0], ln)} --> {_pad_right(k[1], ln)} = {v}x\n"
             else:
-                build += f"{k:<{ln}} = {v}x\n"
+                build += f"{_pad_right(k, ln)} = {v}x\n"
 
         return build
 
