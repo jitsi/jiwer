@@ -34,7 +34,7 @@ import jiwer
     "reference_file",
     type=pathlib.Path,
     required=True,
-    help="Path to new-line delimited text file of reference sentences.",
+    help="Path to new-line delimited UTF-8 text file of reference sentences.",
 )
 @click.option(
     "-h",
@@ -42,7 +42,7 @@ import jiwer
     "hypothesis_file",
     type=pathlib.Path,
     required=True,
-    help="Path to new-line delimited text file of hypothesis sentences.",
+    help="Path to new-line delimited UTF-8 text file of hypothesis sentences.",
 )
 @click.option(
     "--cer",
@@ -85,12 +85,12 @@ def cli(
     alignment.
 
     """
-    with reference_file.open("r") as f:
+    with reference_file.open("r", encoding="utf-8") as f:
         reference_sentences = [
             ln.strip() for ln in f.readlines() if len(ln.strip()) > 1
         ]
 
-    with hypothesis_file.open("r") as f:
+    with hypothesis_file.open("r", encoding="utf-8") as f:
         hypothesis_sentences = [
             ln.strip() for ln in f.readlines() if len(ln.strip()) > 1
         ]

@@ -13,10 +13,10 @@ Usage: jiwer [OPTIONS]
   `-g` flag joins computation of the WER by doing a global minimal alignment.
 
 Options:
-  -r, --reference PATH   Path to new-line delimited text file of reference
-                         sentences.  [required]
-  -h, --hypothesis PATH  Path to new-line delimited text file of hypothesis
-                         sentences.  [required]
+  -r, --reference PATH   Path to new-line delimited UTF-8 text file of
+                         reference sentences.  [required]
+  -h, --hypothesis PATH  Path to new-line delimited UTF-8 text file of
+                         hypothesis sentences.  [required]
   -c, --cer              Compute CER instead of WER.
   -a, --align            Print alignment of each sentence.
   -g, --global           Apply a global minimal alignment between reference
