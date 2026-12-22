@@ -220,6 +220,9 @@ def _construct_comparison_string(
 
         op_chars = [op_char for _ in range(len(ref))]
         for rf, hp, c in zip(ref, hyp, op_chars):
+            # a correct non-spacing mark takes no column, but an error needs one
+            # for its marker
+            c = c.strip().upper()
             str_len = max(_display_width(rf), _display_width(hp), len(c))
 
             if line_width is not None:
@@ -242,7 +245,7 @@ def _construct_comparison_string(
 
             ref_str += _pad_left(rf, str_len)
             hyp_str += _pad_left(hp, str_len)
-            op_str += f"{c.upper():>{str_len}}"
+            op_str += c.rjust(str_len)
 
             if include_space_seperator:
                 ref_str += " "

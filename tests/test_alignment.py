@@ -384,6 +384,19 @@ HYP: मुझे b
         )
         self.assertEqual(alignment.splitlines()[2], "REF: e\u0301 a")
 
+    def test_characters_hindi(self):
+        # correct marks must not add spaces inside of a word
+        correct = """=== SENTENCE 1 ===
+
+REF: कुत्ता है a
+HYP: कुत्ता है b
+            S
+"""
+        alignment = visualize_alignment(
+            jiwer.process_characters("कुत्ता है a", "कुत्ता है b"), show_measures=False
+        )
+        self.assertEqual(correct, alignment)
+
     def test_line_width_chinese(self):
         alignment = visualize_alignment(
             jiwer.process_characters("天氣很好", "天氣很好"),
