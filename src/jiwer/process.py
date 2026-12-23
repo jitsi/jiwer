@@ -21,7 +21,6 @@ The core algorithm(s) for processing a one or more reference and hypothesis sent
 so that measures can be computed and an alignment can be visualized.
 """
 
-from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, List, Union
 
@@ -172,10 +171,6 @@ def process_words(
             f"{len(hyp_transformed)} hypothesis sentences."
         )
 
-    # Map each word into a unique integer in order to compute
-    # word-level levenshtein distance
-    ref_as_ints, hyp_as_ints = _word2int(ref_transformed, hyp_transformed)
-
     # keep track of total hits, substitutions, deletions and insertions
     # across all input sentences
     num_hits, num_substitutions, num_deletions, num_insertions = 0, 0, 0, 0
@@ -186,10 +181,11 @@ def process_words(
     # anf finally, keep track of the alignment between each reference and hypothesis
     alignments = []
 
-    for reference_sentence, hypothesis_sentence in zip(ref_as_ints, hyp_as_ints):
-        # Get the opcodes directly
+    for reference_sentence, hypothesis_sentence in zip(
+        ref_transformed, hyp_transformed
+    ):
         opcodes = rapidfuzz.distance.Levenshtein.opcodes(
-            reference_sentence, hypothesis_sentence
+            *_word2int(reference_sentence, hypothesis_sentence)
         )
 
         subs = dels = ins = hits = 0
@@ -394,24 +390,9 @@ def _is_list_of_list_of_strings(x: Any):
     return True
 
 
-def _word2int(reference: List[List[str]], hypothesis: List[List[str]]):
-    """
-    Maps each unique word in the reference and hypothesis sentences to a unique integer
-    for Levenshtein distance calculation.
-
-    Args:
-        reference: List of reference sentences, where each sentence is a list of words
-        hypothesis: List of hypothesis sentences, where each sentence is a list of words
-
-    Returns:
-        Tuple[List[List[int]], List[List[int]]]: The reference and hypothesis sentences
-        with words mapped to unique integers
-    """
-    word2int = defaultdict()
-    word2int.default_factory = word2int.__len__  # Auto-incrementing IDs
-
-    # Single pass through all words using generator expressions
-    ref_ints = [[word2int[word] for word in sentence] for sentence in reference]
-    hyp_ints = [[word2int[word] for word in sentence] for sentence in hypothesis]
-
+def _word2int(reference: List[str], hypothesis: List[str]):
+    """Assign shared token IDs within one independent alignment."""
+    vocabulary = {}
+    ref_ints = [vocabulary.setdefault(word, len(vocabulary)) for word in reference]
+    hyp_ints = [vocabulary.setdefault(word, len(vocabulary)) for word in hypothesis]
     return ref_ints, hyp_ints
