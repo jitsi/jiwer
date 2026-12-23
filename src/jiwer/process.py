@@ -394,5 +394,8 @@ def _word2int(reference: List[str], hypothesis: List[str]):
     """Assign shared token IDs within one independent alignment."""
     vocabulary = {}
     ref_ints = [vocabulary.setdefault(word, len(vocabulary)) for word in reference]
-    hyp_ints = [vocabulary.setdefault(word, len(vocabulary)) for word in hypothesis]
+    # Levenshtein only compares tokens across the two sequences. Words absent
+    # from the reference can share one ID that never matches a reference word.
+    unknown = len(vocabulary)
+    hyp_ints = [vocabulary.get(word, unknown) for word in hypothesis]
     return ref_ints, hyp_ints

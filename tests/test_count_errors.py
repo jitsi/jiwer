@@ -69,3 +69,18 @@ def test_show_selective():
     assert sub not in no_sub and ins in no_sub and del_ in no_sub
     assert sub in no_ins and ins not in no_ins and del_ in no_ins
     assert sub in no_del and ins in no_del and del_ not in no_del
+
+
+def test_hypothesis_only_words_remain_distinct_across_pairs():
+    # x and y are both unknown in the first pair, but match in the second.
+    result = jiwer.process_words(
+        ["red blue red", "x y", ""],
+        ["x blue y", "x y", "x y x"],
+    )
+
+    assert result.hits == 3
+    assert jiwer.collect_error_counts(result) == (
+        {("red", "x"): 1, ("red", "y"): 1},
+        {"x y x": 1},
+        {},
+    )
