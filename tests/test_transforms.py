@@ -272,6 +272,25 @@ class TestSubstituteWords(unittest.TestCase):
             cases,
         )
 
+    def test_replacement_is_literal(self):
+        # Replacement words are literal text: regex group references and
+        # escapes in them must not be expanded by re.sub.
+        cases = [
+            (["foo bar"], [r"\g<0> bar"]),
+            (["foo bar"], [r"C:\temp bar"]),
+        ]
+
+        _apply_test_on(
+            self,
+            SubstituteWords({"foo": r"\g<0>"}),
+            cases[:1],
+        )
+        _apply_test_on(
+            self,
+            SubstituteWords({"foo": r"C:\temp"}),
+            cases[1:],
+        )
+
 
 class TestSubstituteRegexes(unittest.TestCase):
     def test_normal(self):

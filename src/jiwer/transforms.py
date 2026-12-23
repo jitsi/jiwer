@@ -328,7 +328,9 @@ class SubstituteWords(AbstractTransform):
 
     def process_string(self, s: str):
         for key, value in self.substitutions.items():
-            s = re.sub(r"\b{}\b".format(re.escape(key)), value, s)
+            # The replacement is a literal word, not a regex template, so
+            # backslash escapes in it must not be interpreted by re.sub.
+            s = re.sub(r"\b{}\b".format(re.escape(key)), lambda _: value, s)
 
         return s
 
