@@ -167,6 +167,27 @@ HYP: inserted
         )
         self.assertEqual(alignment, correct_alignment)
 
+    def test_first_word_exceeds_line_width(self):
+        alignment = visualize_alignment(
+            jiwer.process_words("transcription test", "transcription best"),
+            line_width=12,
+            show_measures=False,
+        )
+        self.assertEqual(
+            alignment.splitlines(),
+            [
+                "=== SENTENCE 1 ===",
+                "",
+                "REF: transcription",
+                "HYP: transcription",
+                " " * 18,
+                "",
+                "REF: test",
+                "HYP: best",
+                "        S",
+            ],
+        )
+
     def test_line_width(self):
         correct = """=== SENTENCE 1 ===
 
