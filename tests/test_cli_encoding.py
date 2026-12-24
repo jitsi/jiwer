@@ -2,6 +2,10 @@ import os
 import subprocess
 import sys
 
+from click.testing import CliRunner
+
+from jiwer.cli import cli
+
 
 def test_input_is_read_as_utf8(tmp_path):
     ref = tmp_path / "ref.txt"
@@ -21,3 +25,15 @@ def test_input_is_read_as_utf8(tmp_path):
 
     assert result.returncode == 0, result.stderr
     assert abs(float(result.stdout) - 2 / 11) < 1e-9
+
+
+def test_byte_order_mark_is_skipped(tmp_path):
+    ref = tmp_path / "ref.txt"
+    hyp = tmp_path / "hyp.txt"
+    ref.write_text("hello world\n", encoding="utf-8")
+    hyp.write_text("hello world\n", encoding="utf-8-sig")
+
+    result = CliRunner().invoke(cli, ["-r", str(ref), "-h", str(hyp)])
+
+    assert result.exit_code == 0, result.output
+    assert float(result.output) == 0

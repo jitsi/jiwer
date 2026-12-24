@@ -85,12 +85,14 @@ def cli(
     alignment.
 
     """
-    with reference_file.open("r", encoding="utf-8") as f:
+    # utf-8-sig also reads plain UTF-8, but skips the byte order mark which some
+    # Windows programs add, otherwise it becomes a part of the first word
+    with reference_file.open("r", encoding="utf-8-sig") as f:
         reference_sentences = [
             ln.strip() for ln in f.readlines() if len(ln.strip()) > 1
         ]
 
-    with hypothesis_file.open("r", encoding="utf-8") as f:
+    with hypothesis_file.open("r", encoding="utf-8-sig") as f:
         hypothesis_sentences = [
             ln.strip() for ln in f.readlines() if len(ln.strip()) > 1
         ]
