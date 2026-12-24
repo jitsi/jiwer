@@ -69,3 +69,15 @@ def test_show_selective():
     assert sub not in no_sub and ins in no_sub and del_ in no_sub
     assert sub in no_ins and ins not in no_ins and del_ in no_ins
     assert sub in no_del and ins in no_del and del_ not in no_del
+
+
+def test_count_wide_characters():
+    correct = """=== SUBSTITUTIONS ===
+台北 --> 臺北 = 1x
+很   --> 真   = 1x
+"""
+    output = jiwer.process_words("台北 天氣 很 好", "臺北 天氣 真 好")
+    actual = jiwer.visualize_error_counts(
+        output, show_insertions=False, show_deletions=False
+    )
+    assert correct.strip() == actual.strip()

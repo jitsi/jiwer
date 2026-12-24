@@ -1,3 +1,4 @@
+import unicodedata
 import unittest
 
 import jiwer
@@ -333,3 +334,94 @@ HYP: lit by ai
             show_measures=False,
         )
         self.assertEqual(correct, alignment)
+
+
+class TestAlignmentVisualizationDisplayWidth(unittest.TestCase):
+    def test_words_chinese(self):
+        correct = """=== SENTENCE 1 ===
+
+REF: 天氣 很 好 我們 ** 去 台北 101
+HYP: 天氣 ** 好 我們 要 去 臺北 101
+           D          I       S    
+"""
+        alignment = visualize_alignment(
+            jiwer.process_words(
+                "天氣 很 好 我們 去 台北 101", "天氣 好 我們 要 去 臺北 101"
+            ),
+            show_measures=False,
+        )
+        self.assertEqual(correct, alignment)
+
+    def test_characters_chinese(self):
+        correct = """=== SENTENCE 1 ===
+
+REF: 天氣很好我們**去台北
+HYP: 天氣**好我們要去臺北
+          D       I   S  
+"""
+        alignment = visualize_alignment(
+            jiwer.process_characters("天氣很好我們去台北", "天氣好我們要去臺北"),
+            show_measures=False,
+        )
+        self.assertEqual(correct, alignment)
+
+    def test_words_hindi(self):
+        # 4 code points, but the 2 vowel signs do not take a column
+        correct = """=== SENTENCE 1 ===
+
+REF: मुझे a
+HYP: मुझे b
+        S
+"""
+        alignment = visualize_alignment(
+            jiwer.process_words("मुझे a", "मुझे b"), show_measures=False
+        )
+        self.assertEqual(correct, alignment)
+
+    def test_characters_combining_mark(self):
+        # the mark has to stay next to its base character
+        alignment = visualize_alignment(
+            jiwer.process_characters("e\u0301a", "ea"), show_measures=False
+        )
+        self.assertEqual(alignment.splitlines()[2], "REF: e\u0301 a")
+
+    def test_characters_hindi(self):
+        # correct marks must not add spaces inside of a word
+        correct = """=== SENTENCE 1 ===
+
+REF: कुत्ता है a
+HYP: कुत्ता है b
+            S
+"""
+        alignment = visualize_alignment(
+            jiwer.process_characters("कुत्ता है a", "कुत्ता है b"), show_measures=False
+        )
+        self.assertEqual(correct, alignment)
+
+    def test_words_decomposed_korean(self):
+        # must be aligned like the composed form, which has 2 columns per syllable
+        def marker_line(word):
+            word = unicodedata.normalize("NFD", word)
+            alignment = visualize_alignment(
+                jiwer.process_words(f"{word} a", f"{word} b"), show_measures=False
+            )
+            return alignment.splitlines()[4]
+
+        self.assertEqual(marker_line("한국어"), " " * (5 + 6 + 1) + "S")
+
+    def test_words_soft_hyphen(self):
+        # a format character, but it takes a column
+        alignment = visualize_alignment(
+            jiwer.process_words("co\u00adop a", "co\u00adop b"), show_measures=False
+        )
+        self.assertEqual(alignment.splitlines()[4], " " * (5 + 5 + 1) + "S")
+
+    def test_line_width_chinese(self):
+        alignment = visualize_alignment(
+            jiwer.process_characters("天氣很好", "天氣很好"),
+            line_width=9,
+            show_measures=False,
+            skip_correct=False,
+        )
+        refs = [ln for ln in alignment.splitlines() if ln.startswith("REF")]
+        self.assertEqual(refs, ["REF: 天氣", "REF: 很好"])
