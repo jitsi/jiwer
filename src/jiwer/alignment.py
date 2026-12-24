@@ -166,13 +166,18 @@ def _display_width(text: str) -> int:
     """
     The number of columns the text takes in a terminal. For example, Chinese
     characters take 2 columns, and non-spacing marks take none.
+
+    Decomposed Korean is a wide consonant, followed by a vowel and an optional final
+    consonant (U+1160-11FF, U+D7B0-D7FB) which are drawn inside of the same 2 columns.
     """
     if text.isascii():
         return len(text)
 
     width = 0
     for char in text:
-        if unicodedata.category(char) in ("Mn", "Me", "Cf"):
+        if unicodedata.category(char) in ("Mn", "Me", "Cf") and char != "\u00ad":
+            continue
+        if "\u1160" <= char <= "\u11ff" or "\ud7b0" <= char <= "\ud7fb":
             continue
         width += 2 if unicodedata.east_asian_width(char) in ("W", "F") else 1
     return width

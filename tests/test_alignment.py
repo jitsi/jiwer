@@ -1,3 +1,4 @@
+import unicodedata
 import unittest
 
 import jiwer
@@ -396,6 +397,24 @@ HYP: कुत्ता है b
             jiwer.process_characters("कुत्ता है a", "कुत्ता है b"), show_measures=False
         )
         self.assertEqual(correct, alignment)
+
+    def test_words_decomposed_korean(self):
+        # must be aligned like the composed form, which has 2 columns per syllable
+        def marker_line(word):
+            word = unicodedata.normalize("NFD", word)
+            alignment = visualize_alignment(
+                jiwer.process_words(f"{word} a", f"{word} b"), show_measures=False
+            )
+            return alignment.splitlines()[4]
+
+        self.assertEqual(marker_line("한국어"), " " * (5 + 6 + 1) + "S")
+
+    def test_words_soft_hyphen(self):
+        # a format character, but it takes a column
+        alignment = visualize_alignment(
+            jiwer.process_words("co\u00adop a", "co\u00adop b"), show_measures=False
+        )
+        self.assertEqual(alignment.splitlines()[4], " " * (5 + 5 + 1) + "S")
 
     def test_line_width_chinese(self):
         alignment = visualize_alignment(
