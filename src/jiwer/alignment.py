@@ -192,7 +192,7 @@ def _construct_comparison_string(
         for rf, hp, c in zip(ref, hyp, op_chars):
             str_len = max(len(rf), len(hp), len(c))
 
-            if line_width is not None:
+            if line_width is not None and ref_str != "REF: ":
                 if len(ref_str) + str_len > line_width:
                     # aggregate the strings
                     if include_space_seperator:
