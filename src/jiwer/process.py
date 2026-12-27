@@ -147,7 +147,6 @@ def process_words(
         (WordOutput): The processed reference and hypothesis sentences
 
     Raises:
-        ValueError: If one or more references are empty strings
         ValueError: If after applying transforms, reference and hypothesis lengths don't match
     """
     # validate input type
