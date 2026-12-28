@@ -288,11 +288,13 @@ class TestSubstituteWords(unittest.TestCase):
             (["a<unk>b"], ["a<unk>b"]),
             (["c++ is great"], ["cpp is great"]),
             (["c++x"], ["c++x"]),
+            (["tog' tog'lar tog'li"], ["tog tog'lar tog'li"]),
+            (["tog', tog'."], ["tog, tog."]),
         ]
 
         _apply_test_on(
             self,
-            SubstituteWords({"<unk>": "unknown", "c++": "cpp"}),
+            SubstituteWords({"<unk>": "unknown", "c++": "cpp", "tog'": "tog"}),
             cases,
         )
 
