@@ -1,6 +1,8 @@
 import functools
 import unittest
 
+from unittest.mock import patch
+
 import jiwer
 
 
@@ -284,3 +286,30 @@ class TestMeasuresDefaultTransform(unittest.TestCase):
             output_dict = to_measure_dict(output)
 
             assert_dict_almost_equal(self, output_dict, correct_measures, delta=1e-16)
+
+
+class TestScoreOnly(unittest.TestCase):
+    def test_rates_do_not_build_alignments(self):
+        refs = ["a b c", "", "d"]
+        hyps = ["a x", "new", "d"]
+        # One substitution, one deletion and one insertion. Count edits
+        # across the corpus before dividing by its reference length.
+        with patch("jiwer.process.AlignmentChunk") as chunk:
+            self.assertEqual(jiwer.wer(refs, hyps), 3 / 4)
+            self.assertEqual(jiwer.cer(refs, hyps), 6 / 6)
+            chunk.assert_not_called()
+
+    def test_silent_references_count_all_insertions(self):
+        for score in (jiwer.wer, jiwer.cer):
+            self.assertEqual(score(["", ""], ["", ""]), 0)
+        self.assertEqual(jiwer.wer(["", ""], ["x y", "z"]), 3)
+        self.assertEqual(jiwer.cer(["", ""], ["x y", "z"]), 4)
+
+    def test_rates_use_transformed_lengths(self):
+        for score, transform, expected in (
+            (jiwer.wer, jiwer.wer_contiguous, 1 / 2),
+            (jiwer.cer, jiwer.cer_contiguous, 1 / 3),
+        ):
+            self.assertEqual(score(["a", "b"], "a c", transform, transform), expected)
+            with self.assertRaises(ValueError):
+                score(["a", "b"], "a c")

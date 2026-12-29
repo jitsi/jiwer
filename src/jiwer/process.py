@@ -150,27 +150,9 @@ def process_words(
         ValueError: If one or more references are empty strings
         ValueError: If after applying transforms, reference and hypothesis lengths don't match
     """
-    # validate input type
-    if isinstance(reference, str):
-        reference = [reference]
-    if isinstance(hypothesis, str):
-        hypothesis = [hypothesis]
-
-    # pre-process reference and hypothesis by applying transforms
-    ref_transformed = _apply_transform(
-        reference, reference_transform, is_reference=True
+    ref_transformed, hyp_transformed = _prepare_sentences(
+        reference, hypothesis, reference_transform, hypothesis_transform
     )
-    hyp_transformed = _apply_transform(
-        hypothesis, hypothesis_transform, is_reference=False
-    )
-
-    if len(ref_transformed) != len(hyp_transformed):
-        raise ValueError(
-            "After applying the transforms on the reference and hypothesis sentences, "
-            f"their lengths must match. "
-            f"Instead got {len(ref_transformed)} reference and "
-            f"{len(hyp_transformed)} hypothesis sentences."
-        )
 
     # Map each word into a unique integer in order to compute
     # word-level levenshtein distance
@@ -356,6 +338,49 @@ def process_characters(
 
 ################################################################################
 # Implementation of helper methods
+
+
+def _prepare_sentences(
+    reference, hypothesis, reference_transform, hypothesis_transform
+):
+    # validate input type
+    if isinstance(reference, str):
+        reference = [reference]
+    if isinstance(hypothesis, str):
+        hypothesis = [hypothesis]
+
+    # pre-process reference and hypothesis by applying transforms
+    ref_transformed = _apply_transform(
+        reference, reference_transform, is_reference=True
+    )
+    hyp_transformed = _apply_transform(
+        hypothesis, hypothesis_transform, is_reference=False
+    )
+
+    if len(ref_transformed) != len(hyp_transformed):
+        raise ValueError(
+            "After applying the transforms on the reference and hypothesis sentences, "
+            f"their lengths must match. "
+            f"Instead got {len(ref_transformed)} reference and "
+            f"{len(hyp_transformed)} hypothesis sentences."
+        )
+
+    return ref_transformed, hyp_transformed
+
+
+def _error_rate(reference, hypothesis, reference_transform, hypothesis_transform):
+    """Compute WER or CER without tracing edit paths or storing alignments."""
+    refs, hyps = _prepare_sentences(
+        reference, hypothesis, reference_transform, hypothesis_transform
+    )
+    ref_ints, hyp_ints = _word2int(refs, hyps)
+    edits = sum(
+        rapidfuzz.distance.Levenshtein.distance(ref, hyp)
+        for ref, hyp in zip(ref_ints, hyp_ints)
+    )
+    length = sum(map(len, refs))
+    # An entirely silent reference is scored by its insertion count.
+    return edits / length if length else edits
 
 
 def _apply_transform(
