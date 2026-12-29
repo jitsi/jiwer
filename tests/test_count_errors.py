@@ -51,6 +51,35 @@ del = 1x"""
     assert correct == actual
 
 
+def test_no_error_rows_for_zero_limit():
+    errors = jiwer.process_words(ref, hyp)
+    no_errors = jiwer.process_words("same", "same")
+    assert jiwer.visualize_error_counts(
+        errors, top_k=0
+    ) == jiwer.visualize_error_counts(no_errors)
+
+
+def test_top_k_keeps_first_seen_ties_and_only_pads_selected_errors():
+    errors = jiwer.process_words(
+        ["z", "a", "verylongword", "a", "z"], ["b", "c", "d", "c", "b"]
+    )
+    assert (
+        jiwer.visualize_error_counts(
+            errors, show_insertions=False, show_deletions=False, top_k=1
+        )
+        == "=== SUBSTITUTIONS ===\nz --> b = 2x"
+    )
+    assert (
+        jiwer.visualize_error_counts(
+            errors, show_insertions=False, show_deletions=False, top_k=2
+        )
+        == "=== SUBSTITUTIONS ===\nz --> b = 2x\na --> c = 2x"
+    )
+    assert jiwer.visualize_error_counts(
+        errors, top_k=10
+    ) == jiwer.visualize_error_counts(errors)
+
+
 def test_show_selective():
     no_sub = jiwer.visualize_error_counts(
         jiwer.process_words(ref, hyp), show_substitutions=False

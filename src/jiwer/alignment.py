@@ -22,6 +22,8 @@ and hypothesis pairs.
 """
 
 from collections import defaultdict
+from heapq import nlargest
+from operator import itemgetter
 from typing import List, Optional, Union
 
 from jiwer.process import AlignmentChunk, CharacterOutput, WordOutput
@@ -278,7 +280,8 @@ def visualize_error_counts(
         show_substitutions: If true, visualize substitution errors.
         show_insertions: If true, visualize insertion errors.
         show_deletions: If true, visualize deletion errors.
-        top_k: If set, only visualize the k most frequent errors.
+        top_k: If set, show only the k most frequent errors per category.
+            A non-positive limit shows no entries.
 
     Returns:
          (str): A string which visualizes the words/characters and their frequencies.
@@ -315,27 +318,22 @@ def visualize_error_counts(
     s, i, d = collect_error_counts(output)
 
     def build_list(errors: dict):
-        if len(errors) == 0:
+        if top_k is None:
+            rows = sorted(errors.items(), key=itemgetter(1), reverse=True)
+        else:
+            rows = nlargest(top_k, errors.items(), key=itemgetter(1))
+        if not rows:
             return "none"
 
-        keys = [k for k in errors.keys()]
-        keys = sorted(keys, reverse=True, key=lambda k: errors[k])
-
-        if top_k is not None:
-            keys = keys[:top_k]
-
         # we get the maximum length of all words to nicely pad output
-        ln = max(len(k) if isinstance(k, str) else max(len(e) for e in k) for k in keys)
+        ln = max(
+            len(k) if isinstance(k, str) else max(len(e) for e in k) for k, _ in rows
+        )
 
         # here we construct the string
         build = ""
 
-        for count, (k, v) in enumerate(
-            sorted(errors.items(), key=lambda tpl: tpl[1], reverse=True)
-        ):
-            if top_k is not None and count >= top_k:
-                break
-
+        for k, v in rows:
             if isinstance(k, tuple):
                 build += f"{k[0]: <{ln}} --> {k[1]:<{ln}} = {v}x\n"
             else:
