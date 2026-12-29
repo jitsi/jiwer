@@ -32,20 +32,16 @@ The following measures are implemented:
 - Word Information Preserved (WIP)
 - Character Error Rate (CER)
 
-Note that these functions merely call
-[jiwer.process_words][process.process_words] and
-[jiwer.process_characters][process.process_characters].
-It is more efficient to call `process_words` or `process_characters` and access the
-results from the
-[jiwer.WordOutput][process.WordOutput] and
-[jiwer.CharacterOutput][process.CharacterOutput]
-classes.
+For a single WER or CER score, these functions compute only the edit distance.
+For alignments or multiple measures, use
+[jiwer.process_words][process.process_words] or
+[jiwer.process_characters][process.process_characters] to get all results in one pass.
 """
 
 from typing import List, Union
 
 from jiwer import transforms as tr
-from jiwer.process import process_characters, process_words
+from jiwer.process import _error_rate, process_words
 from jiwer.transformations import cer_default, wer_default
 
 __all__ = [
@@ -80,11 +76,7 @@ def wer(
         (float): The word error rate of the given reference and
                  hypothesis sentence(s).
     """
-    output = process_words(
-        reference, hypothesis, reference_transform, hypothesis_transform
-    )
-
-    return output.wer
+    return _error_rate(reference, hypothesis, reference_transform, hypothesis_transform)
 
 
 def mer(
@@ -192,8 +184,4 @@ def cer(
         (float): The character error rate of the given reference and hypothesis
                  sentence(s).
     """
-    output = process_characters(
-        reference, hypothesis, reference_transform, hypothesis_transform
-    )
-
-    return output.cer
+    return _error_rate(reference, hypothesis, reference_transform, hypothesis_transform)
