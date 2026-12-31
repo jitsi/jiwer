@@ -211,7 +211,7 @@ class ReduceToListOfListOfChars(AbstractTransform):
     """
 
     def process_string(self, s: str):
-        return [[w for w in s]]
+        return [list(s)]
 
     def process_list(self, inp: List[str]):
         sentence_collection = []

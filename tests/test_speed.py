@@ -1,4 +1,4 @@
-from jiwer import wer
+from jiwer import ReduceToListOfListOfChars, wer
 
 
 def perform_computation(num_sentences):
@@ -22,3 +22,8 @@ def test_speed_n100(benchmark):
 
 def test_speed_n1000(benchmark):
     benchmark(perform_computation, 1000)
+
+
+def test_character_tokenization(benchmark):
+    sentences = ["speech recognition test " * 8, "语音识别测试中文转写结果" * 8] * 500
+    benchmark(ReduceToListOfListOfChars(), sentences)
